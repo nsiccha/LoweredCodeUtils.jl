@@ -3,14 +3,14 @@
   "line": {
     "repo": "nsiccha/LoweredCodeUtils.jl",
     "ref": "dogfood",
-    "sha": "2f6972ea8dfa0fddec27abf172105c3b69f41843"
+    "sha": "428ee4c43818073aaadbe7028ccd44105b19a389"
   },
   "upstream": {
     "repo": "JuliaDebug/LoweredCodeUtils.jl",
     "ref": "master",
-    "sha": "180e12816f7f31be78b813eeea39910cf27fe03b"
+    "sha": "b680a32469c317ab25fea1969e4ef50499c2813f"
   },
-  "prepared_at": "2026-11-21T11:36:32Z",
+  "prepared_at": "2026-12-12T12:44:17Z",
   "problems": [
     {
       "id": "quoted-callable",
@@ -69,6 +69,16 @@
           ],
           "result": "passed",
           "detail": "On integrated commit 2f6972ea8dfa0fddec27abf172105c3b69f41843, LoweredCodeUtils precompiled with PrecompileTools 1.2.1. All 185 package tests passed, including the quoted-callable regression, and five checks confirmed the workload kept its temporaries local."
+        },
+        {
+          "base": "b680a32469c317ab25fea1969e4ef50499c2813f",
+          "julia": "1.10.12",
+          "bounds": "forced",
+          "result": "passed",
+          "tests": [
+            "test/runtests.jl"
+          ],
+          "detail": "186 of 186 assertions passed on 428ee4c43818073aaadbe7028ccd44105b19a389. The complete package suite covered quoted callable values and the signature and code-edge tests. The Lowering422 fixture emitted a warning about a skipped callee with UndefRefError."
         }
       ]
     }
