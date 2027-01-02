@@ -3,20 +3,20 @@
   "line": {
     "repo": "nsiccha/LoweredCodeUtils.jl",
     "ref": "dogfood",
-    "sha": "428ee4c43818073aaadbe7028ccd44105b19a389"
+    "sha": "8747406fb36cd936868be16fbd39e6bfb0a6f0f2"
   },
   "upstream": {
     "repo": "JuliaDebug/LoweredCodeUtils.jl",
     "ref": "master",
-    "sha": "b680a32469c317ab25fea1969e4ef50499c2813f"
+    "sha": "2de9ccc29c542764402d4c6fd0bac462da0a5996"
   },
-  "prepared_at": "2026-12-12T12:44:17Z",
+  "prepared_at": "2027-01-02T09:46:01Z",
   "problems": [
     {
       "id": "quoted-callable",
       "role": "fix",
-      "title": "Signature extraction calls nameof on a quoted callable value",
-      "summary": "A macro can embed a callable struct as a literal callee. The method can be evaluated in Julia, but signature extraction throws a MethodError when it tries to name the struct instance.",
+      "title": "LoweredCodeUtils preserves quoted callable values during signature extraction",
+      "summary": "A macro can embed a callable instance that has no name. Signature extraction used to call nameof on that instance and throw a MethodError. Upstream merged the fix in #176 after the 3.10.4 tag.",
       "repairs": [],
       "upstream_refs": [
         {
@@ -28,23 +28,13 @@
           "relation": "related"
         }
       ],
-      "draft": {
-        "title": "Signature extraction calls nameof on a quoted callable value",
-        "body": "A macro can embed a callable struct as a literal callee. The method can be evaluated in Julia, but signature extraction throws a MethodError when it tries to name the struct instance.\n\n```julia\nusing LoweredCodeUtils\nstruct Offset\n    n::Int\nend\n(o::Offset)(x) = x + o.n\nq = QuoteNode(Offset(2))\nLoweredCodeUtils.normalize_defsig(q, Main) === q  # expected true\n```\n\nA quoted instance is a value and has no function name. The fix preserves it as a QuoteNode while retaining symbol and named function, type and module handling. The regression also walks a complete macro-style method definition and executes it.",
-        "prepared_at": "2026-11-18T12:16:30Z"
-      },
+      "draft": null,
       "fix": {
-        "branch": "fix/quoted-callable-callee",
-        "commits": [
-          {
-            "sha": "291b4995568a0b216d0e587e4d4ac689435b8141",
-            "title": "Leave a quoted callee that has no name alone in normalize_defsig",
-            "original": [
-              "291b4995568a0b216d0e587e4d4ac689435b8141"
-            ]
-          }
+        "originals": [
+          "291b4995568a0b216d0e587e4d4ac689435b8141"
         ],
-        "why_together": "One commit changes callee normalization and tests both the quoted value and the complete method-definition walk."
+        "commits": [],
+        "why_together": "Upstream squash 2de9ccc29c542764402d4c6fd0bac462da0a5996 combines the original fix 291b4995 and the portable test from 87a19cc7. The test uses nameof(Int) to match the native word size. No additional patch is needed on this upstream revision."
       },
       "depends_on": [],
       "requires": [],
@@ -79,6 +69,16 @@
             "test/runtests.jl"
           ],
           "detail": "186 of 186 assertions passed on 428ee4c43818073aaadbe7028ccd44105b19a389. The complete package suite covered quoted callable values and the signature and code-edge tests. The Lowering422 fixture emitted a warning about a skipped callee with UndefRefError."
+        },
+        {
+          "base": "8747406fb36cd936868be16fbd39e6bfb0a6f0f2",
+          "julia": "1.10.12",
+          "bounds": "forced",
+          "result": "passed",
+          "tests": [
+            "test/runtests.jl"
+          ],
+          "detail": "All 240 package assertions passed, including normalization of a quoted callable and traversal of its method definition. The source tree matches upstream #176 exactly. Testing used 64-bit Julia."
         }
       ]
     }
